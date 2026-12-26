@@ -1,0 +1,23 @@
+name: Attestation Binding
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: echo ATTESTATION_TEST_ARTIFACT > artifact.txt && sha256sum artifact.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifact.txt
+      - run: |
+          set +e
+          gh attestation verify artifact.txt --repo zhouych65/supply-attestation-lab --signer-workflow zhouych65/supply-attestation-lab/.github/workflows/attestation-binding.yml; echo A_EXIT=$?
+          cp artifact.txt tampered.txt && echo X >> tampered.txt
+          gh attestation verify tampered.txt --repo zhouych65/supply-attestation-lab --signer-workflow zhouych65/supply-attestation-lab/.github/workflows/attestation-binding.yml; echo B_EXIT=$?
+          gh attestation verify artifact.txt --repo zhouych65/supply-attestation-lab --signer-workflow zhouych65/supply-attestation-lab/.github/workflows/wrong.yml; echo C_EXIT=$?
+          gh attestation verify artifact.txt --repo zhouych65/ci-iso-oidc-lab; echo D_EXIT=$?
