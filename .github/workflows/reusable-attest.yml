@@ -1,0 +1,14 @@
+name: Reusable Attest
+on: workflow_call
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo CROSS_WORKFLOW_ARTIFACT > artifact.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: artifact.txt
